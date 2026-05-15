@@ -12,12 +12,28 @@ import { Badge } from '@/components/ui/badge';
 
 const engine = new SyntheticAlphaEngine();
 
+type TickerData = {
+  symbol: string;
+  change: string;
+  isPositive: boolean;
+};
+
 export default function Dashboard() {
   const [data, setData] = useState<MarketDataPoint[]>([]);
   const [currentPoint, setCurrentPoint] = useState<MarketDataPoint | null>(null);
+  const [tickers, setTickers] = useState<TickerData[]>([]);
 
   useEffect(() => {
     setData(engine.getHistory());
+    
+    // Generate initial ticker data only on the client to avoid hydration errors
+    const initialTickers = ['BTC/USD', 'ETH/USD', 'SPX500', 'GOLD'].map(symbol => ({
+      symbol,
+      change: (Math.random() * 2).toFixed(2),
+      isPositive: Math.random() > 0.5
+    }));
+    setTickers(initialTickers);
+
     const interval = setInterval(() => {
       const next = engine.next();
       setCurrentPoint(next);
@@ -54,11 +70,11 @@ export default function Dashboard() {
              <h1 className="font-headline font-bold text-sm tracking-[0.2em] uppercase">NEBULA_MARKETS</h1>
              <div className="h-4 w-px bg-border mx-2" />
              <div className="flex gap-4">
-               {['BTC/USD', 'ETH/USD', 'SPX500', 'GOLD'].map(ticker => (
-                 <div key={ticker} className="flex items-center gap-2 group cursor-pointer">
-                    <span className="text-[10px] font-bold text-muted-foreground group-hover:text-foreground transition-colors">{ticker}</span>
-                    <span className={`text-[10px] font-mono font-medium ${Math.random() > 0.5 ? 'text-green-400' : 'text-red-400'}`}>
-                      {Math.random() > 0.5 ? '+' : '-'}{(Math.random() * 2).toFixed(2)}%
+               {tickers.map(ticker => (
+                 <div key={ticker.symbol} className="flex items-center gap-2 group cursor-pointer">
+                    <span className="text-[10px] font-bold text-muted-foreground group-hover:text-foreground transition-colors">{ticker.symbol}</span>
+                    <span className={`text-[10px] font-mono font-medium ${ticker.isPositive ? 'text-green-400' : 'text-red-400'}`}>
+                      {ticker.isPositive ? '+' : '-'}{ticker.change}%
                     </span>
                  </div>
                ))}
