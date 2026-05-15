@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { LogIn, UserPlus, Chrome } from 'lucide-react';
+import { Chrome } from 'lucide-react';
 
 interface AuthDialogProps {
   isOpen: boolean;
@@ -32,16 +32,16 @@ export function AuthDialog({ isOpen, onOpenChange }: AuthDialogProps) {
     try {
       if (isSignUp) {
         await createUserWithEmailAndPassword(auth, email, password);
-        toast({ title: "Protocol Initiated", description: "Identity node created in NEBULA network." });
+        toast({ title: "Account Created", description: "Your Nebula account is now active." });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
-        toast({ title: "Link Established", description: "Terminal session synchronized." });
+        toast({ title: "Signed In", description: "Successfully connected to your dashboard." });
       }
       onOpenChange(false);
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Link Failure",
+        title: "Error",
         description: error.message,
       });
     } finally {
@@ -54,10 +54,10 @@ export function AuthDialog({ isOpen, onOpenChange }: AuthDialogProps) {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      toast({ title: "Authorized", description: "Identity verified via Google OAuth." });
+      toast({ title: "Success", description: "Signed in with Google." });
       onOpenChange(false);
     } catch (error: any) {
-      toast({ variant: "destructive", title: "OAuth Failure", description: error.message });
+      toast({ variant: "destructive", title: "Login Error", description: error.message });
     }
   };
 
@@ -66,19 +66,19 @@ export function AuthDialog({ isOpen, onOpenChange }: AuthDialogProps) {
       <DialogContent className="sm:max-w-[400px] bg-card/95 backdrop-blur-xl border-white/10 shadow-2xl">
         <DialogHeader>
           <DialogTitle className="font-headline tracking-[0.2em] uppercase text-accent text-center">
-            {isSignUp ? 'CREATE_IDENTITY' : 'LINK_TERMINAL'}
+            {isSignUp ? 'CREATE ACCOUNT' : 'SIGN IN'}
           </DialogTitle>
           <DialogDescription className="text-muted-foreground uppercase text-[10px] text-center tracking-widest pt-2">
-            {isSignUp ? 'Initialize your synthetic alpha profile' : 'Enter decryption key for terminal access'}
+            {isSignUp ? 'Join the Nebula market network' : 'Enter your credentials to access the terminal'}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleAuth} className="space-y-4 pt-4">
           <div className="space-y-2">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-tighter">Identity Vector (Email)</Label>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-tighter">Email Address</Label>
             <Input 
               type="email" 
-              placeholder="analyst@nebula.markets" 
+              placeholder="name@example.com" 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -86,7 +86,7 @@ export function AuthDialog({ isOpen, onOpenChange }: AuthDialogProps) {
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-tighter">Decryption Key (Password)</Label>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-tighter">Password</Label>
             <Input 
               type="password" 
               placeholder="••••••••" 
@@ -98,13 +98,13 @@ export function AuthDialog({ isOpen, onOpenChange }: AuthDialogProps) {
           </div>
           
           <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white font-headline uppercase text-xs h-11 glow-indigo" disabled={loading}>
-            {loading ? 'SYNCHRONIZING...' : (isSignUp ? 'Initialize Node' : 'Establish Link')}
+            {loading ? 'PROCESSING...' : (isSignUp ? 'Create Account' : 'Sign In')}
           </Button>
         </form>
 
         <div className="relative my-6">
           <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-white/10" /></div>
-          <div className="relative flex justify-center text-[8px] uppercase tracking-[0.3em]"><span className="bg-card px-3 text-muted-foreground">OR_CONNECT_VIA</span></div>
+          <div className="relative flex justify-center text-[8px] uppercase tracking-[0.3em]"><span className="bg-card px-3 text-muted-foreground">OR</span></div>
         </div>
 
         <Button 
@@ -112,7 +112,7 @@ export function AuthDialog({ isOpen, onOpenChange }: AuthDialogProps) {
           className="w-full border-white/10 hover:bg-white/5 text-[10px] uppercase font-headline h-11 tracking-widest" 
           onClick={handleGoogleSignIn}
         >
-          <Chrome className="w-4 h-4 mr-2 text-accent" /> Google_Gateway
+          <Chrome className="w-4 h-4 mr-2 text-accent" /> Sign in with Google
         </Button>
 
         <div className="text-center pt-6 border-t border-white/5 mt-2">
@@ -120,7 +120,7 @@ export function AuthDialog({ isOpen, onOpenChange }: AuthDialogProps) {
             onClick={() => setIsSignUp(!isSignUp)}
             className="text-[10px] uppercase tracking-[0.2em] text-accent hover:text-white transition-colors"
           >
-            {isSignUp ? 'Already have a node? Decrypt' : 'New analyst node? Initialize'}
+            {isSignUp ? 'Already have an account? Sign In' : 'Need an account? Sign Up'}
           </button>
         </div>
       </DialogContent>

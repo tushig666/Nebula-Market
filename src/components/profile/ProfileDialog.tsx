@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Save, LogOut, ShieldCheck, Activity } from 'lucide-react';
+import { Save, LogOut, ShieldCheck } from 'lucide-react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
@@ -57,7 +57,7 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
 
     setDoc(doc(db, 'users', user.uid), updateData, { merge: true })
       .then(() => {
-        toast({ title: "Node Updated", description: "Identity parameters synced with the network." });
+        toast({ title: "Profile Updated", description: "Your changes have been saved." });
         setUpdating(false);
       })
       .catch(async (error) => {
@@ -74,7 +74,7 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
   const handleSignOut = async () => {
     if (!auth) return;
     await signOut(auth);
-    toast({ title: "Link Severed", description: "Terminal session terminated." });
+    toast({ title: "Signed Out", description: "You have been logged out." });
     onOpenChange(false);
   };
 
@@ -93,14 +93,14 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
             </Avatar>
             <div className="space-y-1">
               <DialogTitle className="font-headline tracking-[0.1em] uppercase text-accent flex items-center gap-2 text-xl">
-                ANALYST_PROFILE <ShieldCheck className="w-5 h-5 text-green-400" />
+                MY ACCOUNT <ShieldCheck className="w-5 h-5 text-green-400" />
               </DialogTitle>
               <DialogDescription className="text-muted-foreground uppercase text-[9px] font-mono tracking-tighter opacity-70">
-                UID: {user.uid}
+                User ID: {user.uid}
               </DialogDescription>
               <div className="flex items-center gap-2 pt-1">
                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                 <span className="text-[9px] font-mono uppercase text-green-400 font-bold">Session_Active</span>
+                 <span className="text-[9px] font-mono uppercase text-green-400 font-bold">Online</span>
               </div>
             </div>
           </div>
@@ -108,31 +108,31 @@ export function ProfileDialog({ isOpen, onOpenChange }: ProfileDialogProps) {
 
         <form onSubmit={handleUpdate} className="space-y-6">
           <div className="space-y-2">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Public Handle</Label>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Display Name</Label>
             <Input 
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               className="bg-background/50 border-white/10 font-mono text-xs h-11"
-              placeholder="Nebula Analyst"
+              placeholder="Enter your name"
             />
           </div>
           
           <div className="space-y-2">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Analyst Intelligence Summary</Label>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">About Me</Label>
             <Textarea 
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               className="bg-background/50 border-white/10 font-mono text-xs min-h-[120px] resize-none leading-relaxed"
-              placeholder="Strategic observer focusing on cross-chain volatility and sentiment drifts..."
+              placeholder="Tell us about your trading style or market focus..."
             />
           </div>
 
           <div className="flex gap-4 pt-4 border-t border-white/5">
             <Button type="submit" className="flex-1 bg-primary hover:bg-primary/90 text-white font-headline uppercase text-xs h-11" disabled={updating || profileLoading}>
-              <Save className="w-4 h-4 mr-2" /> {updating ? 'SYNCING...' : 'Update Node'}
+              <Save className="w-4 h-4 mr-2" /> {updating ? 'SAVING...' : 'Save Changes'}
             </Button>
             <Button variant="outline" className="border-destructive/20 text-destructive hover:bg-destructive/10 uppercase text-xs font-headline h-11 px-6" onClick={handleSignOut}>
-              <LogOut className="w-4 h-4 mr-2" /> Terminate
+              <LogOut className="w-4 h-4 mr-2" /> Sign Out
             </Button>
           </div>
         </form>
