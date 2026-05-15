@@ -2,10 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { viewRealtimeMacroIntelligence, type ViewRealtimeMacroIntelligenceOutput } from '@/ai/flows/view-realtime-macro-intelligence';
-import { Terminal, ShieldAlert, Cpu, Layers, AlertCircle } from 'lucide-react';
+import { Terminal, ShieldAlert, Cpu, Layers, AlertCircle, Info } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import { SyntheticAlphaEngine } from '@/app/lib/market-engine';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+
+const engine = new SyntheticAlphaEngine();
 
 export const MacroIntelligenceFeed = () => {
   const [data, setData] = useState<ViewRealtimeMacroIntelligenceOutput | null>(null);
@@ -18,7 +22,7 @@ export const MacroIntelligenceFeed = () => {
     setError(null);
     try {
       const result = await viewRealtimeMacroIntelligence({
-        intelligenceStream: "BTC is testing 100k levels. Federal Reserve suggests cautious rate cuts. Institutional volume up 25%. Whale moved 4000 BTC to Coinbase.",
+        intelligenceStream: engine.getLatestIntelligence(),
         userQuery: "Current high impact events"
       });
       setData(result);
@@ -44,7 +48,6 @@ export const MacroIntelligenceFeed = () => {
 
   useEffect(() => {
     fetchIntelligence();
-    // Increase interval to 2 minutes to respect rate limits
     const interval = setInterval(fetchIntelligence, 120000);
     return () => clearInterval(interval);
   }, []);
@@ -56,11 +59,16 @@ export const MacroIntelligenceFeed = () => {
           <Terminal className="w-4 h-4 text-accent" strokeWidth={1.25} />
           <h3 className="font-headline text-xs font-bold uppercase tracking-widest">MACRO_STREAM_v2.0</h3>
         </div>
-        {data && !error && (
-          <Badge variant="outline" className="text-[10px] h-5 border-accent/30 text-accent bg-accent/5">
-            CONFIDENCE: {data.aiConfidenceScore}%
-          </Badge>
-        )}
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Info className="w-3 h-3 text-muted-foreground cursor-help" />
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="text-[10px] uppercase font-mono">Source: NEBULA Synthetic Intelligence</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
 
       <div className="flex-1 overflow-y-auto terminal-scroll p-4 space-y-6">

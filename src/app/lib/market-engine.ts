@@ -52,6 +52,22 @@ export class SyntheticAlphaEngine {
   public getHistory() {
     return this.history;
   }
+
+  public getLatestIntelligence(): string {
+    const newsPool = [
+      "Institutional whale moved 5000 BTC to cold storage.",
+      "Federal Reserve Chair indicates potential for Q3 pivot.",
+      "Major exchange liquidity depth improves by 12% across majors.",
+      "Sentiment Shift: Retail accumulation hitting yearly highs.",
+      "Synthetic Alpha detected in high-frequency cross-chain pairs.",
+      "Volatility index expanding as quarterly options expiry nears.",
+      "ETF inflow volumes reaching record levels for consecutive sessions.",
+      "New regulatory framework proposed for decentralized compute markets.",
+      "Global macro uncertainty driving flight to synthetic safe havens.",
+      "Network hash rate achieves new all-time high amid efficiency gains."
+    ];
+    return newsPool.sort(() => 0.5 - Math.random()).slice(0, 4).join(" ");
+  }
 }
 
 export const SECTOR_PERFORMANCE = [
