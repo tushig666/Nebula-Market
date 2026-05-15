@@ -95,9 +95,9 @@ export default function Dashboard() {
 
   return (
     <TooltipProvider>
-      <div className="flex h-screen w-full bg-background overflow-hidden text-foreground selection:bg-primary/30 font-body">
-        {/* Sidebar */}
-        <aside className="w-16 border-r flex flex-col items-center py-6 space-y-8 bg-card/20 z-50">
+      <div className="flex min-h-screen w-full bg-background text-foreground selection:bg-primary/30 font-body">
+        {/* Sidebar - Fixed Position */}
+        <aside className="w-16 border-r flex flex-col items-center py-6 space-y-8 bg-card/20 z-50 sticky top-0 h-screen">
           <button 
             onClick={() => handleTabChange('explorer')}
             className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center border border-primary/30 transition-all hover:scale-105 active:scale-95 glow-indigo group"
@@ -214,7 +214,7 @@ export default function Dashboard() {
 
         {/* Main Content */}
         <main className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 border-b flex items-center justify-between px-6 bg-card/10 backdrop-blur-sm z-40">
+          <header className="h-14 border-b flex items-center justify-between px-6 bg-card/10 backdrop-blur-sm z-40 sticky top-0">
             <div className="flex items-center gap-4">
               <h1 className="font-headline font-bold text-sm tracking-[0.2em] uppercase">NEBULA_MARKETS</h1>
               <div className="h-4 w-px bg-border mx-2" />
@@ -245,8 +245,9 @@ export default function Dashboard() {
             </div>
           </header>
 
-          <div className="flex-1 grid grid-cols-12 gap-px bg-border overflow-hidden p-px">
-            <section className="col-span-9 bg-background flex flex-col overflow-hidden relative group">
+          <div className="grid grid-cols-12 gap-px bg-border p-px">
+            {/* Top Row: Main Chart & Status */}
+            <section className="col-span-12 lg:col-span-9 bg-background flex flex-col relative group min-h-[600px]">
               <div className="absolute top-4 left-6 z-20 flex flex-col space-y-1">
                 <span className="text-[10px] font-headline font-bold tracking-[0.3em] uppercase opacity-50">
                   {activeTab.toUpperCase()}_WORKSPACE
@@ -258,12 +259,12 @@ export default function Dashboard() {
                   <span className="text-sm font-mono text-green-400 font-bold">+1.24%</span>
                 </div>
               </div>
-              <div className="flex-1 min-h-0 pt-12 px-2">
+              <div className="flex-1 pt-24 pb-8 px-4">
                 <InstitutionalChart data={data} />
               </div>
             </section>
 
-            <section className="col-span-3 bg-background border-l flex flex-col p-6 space-y-8">
+            <section className="col-span-12 lg:col-span-3 bg-background border-l flex flex-col p-6 space-y-8 min-h-[600px]">
               <div className="flex flex-col space-y-1">
                 <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Market Status</h3>
                 <p className="text-[10px] text-muted-foreground uppercase">Real-time sentiment and volatility</p>
@@ -283,21 +284,22 @@ export default function Dashboard() {
               </div>
             </section>
 
-            <section className="col-span-5 bg-background border-t p-4 flex flex-col overflow-hidden">
-              <div className="flex items-center justify-between mb-4">
+            {/* Bottom Row: Heatmap, Sentiment, Macro */}
+            <section className="col-span-12 xl:col-span-5 bg-background border-t p-6 flex flex-col min-h-[450px]">
+              <div className="flex items-center justify-between mb-6">
                 <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Global Heatmap</h3>
                 <span className="text-[10px] opacity-40 uppercase tracking-tighter font-mono">Live Data...</span>
               </div>
-              <div className="flex-1 overflow-y-auto terminal-scroll pr-1">
+              <div className="flex-1">
                 <GlobalAssetHeatmap />
               </div>
             </section>
 
-            <section className="col-span-4 bg-background border-t border-l flex flex-col overflow-hidden">
+            <section className="col-span-12 md:col-span-6 xl:col-span-4 bg-background border-t border-l flex flex-col min-h-[450px]">
               <SentimentTransformer />
             </section>
 
-            <section className="col-span-3 bg-background border-t border-l flex flex-col overflow-hidden">
+            <section className="col-span-12 md:col-span-6 xl:col-span-3 bg-background border-t border-l flex flex-col min-h-[450px]">
               <MacroIntelligenceFeed />
             </section>
           </div>
