@@ -8,7 +8,10 @@ import { FearGreedOscillator } from '@/components/dashboard/FearGreedOscillator'
 import { MacroIntelligenceFeed } from '@/components/dashboard/MacroIntelligenceFeed';
 import { SentimentTransformer } from '@/components/dashboard/SentimentTransformer';
 import { SyntheticAlphaEngine, type MarketDataPoint } from '@/app/lib/market-engine';
-import { Activity, Zap, Cpu, Compass, Globe, Box, Menu, Bell, Search, User } from 'lucide-react';
+import { AuthDialog } from '@/components/auth/AuthDialog';
+import { ProfileDialog } from '@/components/profile/ProfileDialog';
+import { useUser } from '@/firebase';
+import { Activity, Zap, Cpu, Compass, Globe, Box, Bell, Search, User as UserIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -30,17 +33,19 @@ type TickerData = {
 type NavigationTab = 'explorer' | 'analytics' | 'global' | 'compute' | 'vault';
 
 export default function Dashboard() {
+  const user = useUser();
   const [data, setData] = useState<MarketDataPoint[]>([]);
   const [currentPoint, setCurrentPoint] = useState<MarketDataPoint | null>(null);
   const [tickers, setTickers] = useState<TickerData[]>([]);
   const [activeTab, setActiveTab] = useState<NavigationTab>('explorer');
   const [searchQuery, setSearchQuery] = useState("");
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
     setData(engine.getHistory());
     
-    // Generate initial ticker data only on the client to avoid hydration errors
     const initialTickers = ['BTC/USD', 'ETH/USD', 'SPX500', 'GOLD'].map(symbol => ({
       symbol,
       change: (Math.random() * 2).toFixed(2),
@@ -64,6 +69,14 @@ export default function Dashboard() {
     });
   };
 
+  const handleUserAction = () => {
+    if (user) {
+      setIsProfileOpen(true);
+    } else {
+      setIsAuthOpen(true);
+    }
+  };
+
   const handleUtilityAction = (action: string) => {
     toast({
       title: `${action} System`,
@@ -84,7 +97,7 @@ export default function Dashboard() {
   return (
     <TooltipProvider>
       <div className="flex h-screen w-full bg-background overflow-hidden text-foreground selection:bg-primary/30 font-body">
-        {/* Sidebar - Interactive Terminal Style */}
+        {/* Sidebar */}
         <aside className="w-16 border-r flex flex-col items-center py-6 space-y-8 bg-card/20 z-50">
           <button 
             onClick={() => handleTabChange('explorer')}
@@ -186,20 +199,22 @@ export default function Dashboard() {
             <Tooltip>
               <TooltipTrigger asChild>
                 <button 
-                  onClick={() => handleUtilityAction('Profile')}
-                  className="text-muted-foreground hover:text-white transition-colors p-2 hover:bg-white/5 rounded-md"
+                  onClick={handleUserAction}
+                  className={cn(
+                    "transition-all duration-300 p-2 rounded-md",
+                    user ? "text-accent bg-accent/10 shadow-[0_0_15px_-5px_hsl(var(--accent))]" : "text-muted-foreground hover:text-white hover:bg-white/5"
+                  )}
                 >
-                  <User className="w-5 h-5" strokeWidth={1.25}/>
+                  <UserIcon className="w-5 h-5" strokeWidth={1.25}/>
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Profile</p></TooltipContent>
+              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">{user ? 'Identity' : 'Access'}</p></TooltipContent>
             </Tooltip>
           </div>
         </aside>
 
         {/* Main Content */}
         <main className="flex-1 flex flex-col min-w-0">
-          {/* Top Header */}
           <header className="h-14 border-b flex items-center justify-between px-6 bg-card/10 backdrop-blur-sm z-40">
             <div className="flex items-center gap-4">
               <h1 className="font-headline font-bold text-sm tracking-[0.2em] uppercase">NEBULA_MARKETS</h1>
@@ -217,7 +232,7 @@ export default function Dashboard() {
             </div>
             <div className="flex items-center gap-4">
               <Badge variant="outline" className="text-[10px] font-mono text-accent border-accent/20 bg-accent/5">
-                ENGINE: ALPHA_BETA_v0.1
+                {user ? `IDENTITY: ${user.email}` : 'UNAUTHORIZED_ACCESS'}
               </Badge>
               <form onSubmit={handleSearch} className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" strokeWidth={1.25} />
@@ -231,10 +246,7 @@ export default function Dashboard() {
             </div>
           </header>
 
-          {/* Dashboard Grid */}
           <div className="flex-1 grid grid-cols-12 gap-px bg-border overflow-hidden p-px">
-            
-            {/* Top Left: Main Chart (8 cols) */}
             <section className="col-span-8 bg-background flex flex-col overflow-hidden relative group">
               <div className="absolute top-4 left-6 z-20 flex flex-col space-y-1">
                 <span className="text-[10px] font-headline font-bold tracking-[0.3em] uppercase opacity-50">
@@ -252,7 +264,6 @@ export default function Dashboard() {
               </div>
             </section>
 
-            {/* Top Right: Fear-Greed / Stats (4 cols) */}
             <section className="col-span-4 bg-background border-l flex flex-col p-6 space-y-8">
               <div className="flex flex-col space-y-1">
                 <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Psychology Matrix</h3>
@@ -273,7 +284,6 @@ export default function Dashboard() {
               </div>
             </section>
 
-            {/* Bottom Left: Heatmap (5 cols) */}
             <section className="col-span-5 bg-background border-t p-4 flex flex-col">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Global Heatmap</h3>
@@ -284,18 +294,18 @@ export default function Dashboard() {
               </div>
             </section>
 
-            {/* Bottom Center: Sentiment Transformer (4 cols) */}
             <section className="col-span-4 bg-background border-t border-l flex flex-col">
               <SentimentTransformer />
             </section>
 
-            {/* Bottom Right: Intelligence Feed (3 cols) */}
             <section className="col-span-3 bg-background border-t border-l flex flex-col overflow-hidden">
               <MacroIntelligenceFeed />
             </section>
-
           </div>
         </main>
+
+        <AuthDialog isOpen={isAuthOpen} onOpenChange={setIsAuthOpen} />
+        <ProfileDialog isOpen={isProfileOpen} onOpenChange={setIsProfileOpen} />
       </div>
     </TooltipProvider>
   );
