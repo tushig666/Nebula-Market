@@ -11,6 +11,11 @@ export function initializeFirebase(): {
   firestore: Firestore;
   auth: Auth;
 } {
+  // Ensure we have at least an API key before attempting to initialize services
+  if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "MISSING_API_KEY") {
+    console.warn("Firebase API Key is missing. Please go to the Firebase Console to get your configuration and add it to your .env file or src/firebase/config.ts.");
+  }
+
   const firebaseApp =
     getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
   const firestore = getFirestore(firebaseApp);
