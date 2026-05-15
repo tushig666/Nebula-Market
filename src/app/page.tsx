@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -44,7 +43,6 @@ export default function Dashboard() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Generate initial ticker data on the client only
     const initialTickers = ['BTC/USD', 'ETH/USD', 'SPX500', 'GOLD'].map(symbol => ({
       symbol,
       change: (Math.random() * 2).toFixed(2),
@@ -285,17 +283,17 @@ export default function Dashboard() {
               </div>
             </section>
 
-            <section className="col-span-5 bg-background border-t p-4 flex flex-col">
+            <section className="col-span-5 bg-background border-t p-4 flex flex-col overflow-hidden">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Global Heatmap</h3>
                 <span className="text-[10px] opacity-40 uppercase tracking-tighter font-mono">Live Data...</span>
               </div>
-              <div className="flex-1 overflow-hidden">
+              <div className="flex-1 overflow-y-auto terminal-scroll pr-1">
                 <GlobalAssetHeatmap />
               </div>
             </section>
 
-            <section className="col-span-4 bg-background border-t border-l flex flex-col">
+            <section className="col-span-4 bg-background border-t border-l flex flex-col overflow-hidden">
               <SentimentTransformer />
             </section>
 
