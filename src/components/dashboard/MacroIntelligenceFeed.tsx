@@ -2,26 +2,41 @@
 
 import React, { useState, useEffect } from 'react';
 import { viewRealtimeMacroIntelligence, type ViewRealtimeMacroIntelligenceOutput } from '@/ai/flows/view-realtime-macro-intelligence';
-import { Terminal, ShieldAlert, Cpu, Layers } from 'lucide-react';
+import { Terminal, ShieldAlert, Cpu, Layers, AlertCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-
-const INITIAL_PROMPT = "Market opening updates for SP500 and Crypto. Focus on whale movements.";
+import { useToast } from '@/hooks/use-toast';
 
 export const MacroIntelligenceFeed = () => {
   const [data, setData] = useState<ViewRealtimeMacroIntelligenceOutput | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const fetchIntelligence = async () => {
     setLoading(true);
+    setError(null);
     try {
       const result = await viewRealtimeMacroIntelligence({
         intelligenceStream: "BTC is testing 100k levels. Federal Reserve suggests cautious rate cuts. Institutional volume up 25%. Whale moved 4000 BTC to Coinbase.",
         userQuery: "Current high impact events"
       });
       setData(result);
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      const isRateLimit = e.message?.includes('429') || e.message?.includes('QUOTA_EXHAUSTED') || e.message?.includes('RESOURCE_EXHAUSTED');
+      const errorMessage = isRateLimit 
+        ? "AI Rate Limit Reached. Retrying soon..." 
+        : "Failed to connect to intelligence stream.";
+      
+      setError(errorMessage);
+      
+      if (isRateLimit) {
+        toast({
+          variant: "destructive",
+          title: "Service Throttled",
+          description: "NEBULA AI is currently processing high volume. Automated refresh paused.",
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -29,7 +44,8 @@ export const MacroIntelligenceFeed = () => {
 
   useEffect(() => {
     fetchIntelligence();
-    const interval = setInterval(fetchIntelligence, 30000);
+    // Increase interval to 2 minutes to respect rate limits
+    const interval = setInterval(fetchIntelligence, 120000);
     return () => clearInterval(interval);
   }, []);
 
@@ -40,7 +56,7 @@ export const MacroIntelligenceFeed = () => {
           <Terminal className="w-4 h-4 text-accent" strokeWidth={1.25} />
           <h3 className="font-headline text-xs font-bold uppercase tracking-widest">MACRO_STREAM_v2.0</h3>
         </div>
-        {data && (
+        {data && !error && (
           <Badge variant="outline" className="text-[10px] h-5 border-accent/30 text-accent bg-accent/5">
             CONFIDENCE: {data.aiConfidenceScore}%
           </Badge>
@@ -53,6 +69,20 @@ export const MacroIntelligenceFeed = () => {
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-24 w-full" />
             <Skeleton className="h-12 w-full" />
+          </div>
+        ) : error ? (
+          <div className="flex flex-col items-center justify-center h-full text-center space-y-4 opacity-60">
+            <AlertCircle className="w-8 h-8 text-destructive" />
+            <div className="space-y-1">
+              <p className="text-xs font-mono uppercase font-bold text-destructive">{error}</p>
+              <p className="text-[10px] text-muted-foreground uppercase">LINK_INTERRUPTED: SYSTEM_COOLDOWN</p>
+            </div>
+            <button 
+              onClick={fetchIntelligence}
+              className="px-4 py-2 border border-white/10 rounded-md text-[10px] font-bold uppercase hover:bg-white/5 transition-colors"
+            >
+              Manual_Reconnect
+            </button>
           </div>
         ) : data ? (
           <>
@@ -102,12 +132,16 @@ export const MacroIntelligenceFeed = () => {
       
       <div className="p-4 border-t bg-card/40 flex justify-between items-center">
          <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full animate-pulse ${data && data.impactScore > 0 ? 'bg-green-500' : 'bg-red-500'}`} />
+            <div className={`w-2 h-2 rounded-full ${loading ? 'animate-pulse bg-yellow-500' : (data && data.impactScore > 0 ? 'bg-green-500' : 'bg-red-500')}`} />
             <span className="text-[10px] font-mono font-bold uppercase tracking-tight">
-              MARKET IMPACT: {data?.impactScore || 0}%
+              {loading ? 'Decrypting...' : `MARKET IMPACT: ${data?.impactScore || 0}%`}
             </span>
          </div>
-         <button onClick={fetchIntelligence} className="text-[10px] font-bold uppercase tracking-widest hover:text-accent transition-colors">
+         <button 
+           onClick={fetchIntelligence} 
+           disabled={loading}
+           className="text-[10px] font-bold uppercase tracking-widest hover:text-accent transition-colors disabled:opacity-30"
+         >
            Refresh_Link
          </button>
       </div>
