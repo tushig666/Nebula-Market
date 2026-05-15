@@ -44,8 +44,7 @@ export default function Dashboard() {
   const { toast } = useToast();
 
   useEffect(() => {
-    setData(engine.getHistory());
-    
+    // Generate initial ticker data on the client only
     const initialTickers = ['BTC/USD', 'ETH/USD', 'SPX500', 'GOLD'].map(symbol => ({
       symbol,
       change: (Math.random() * 2).toFixed(2),
@@ -53,6 +52,8 @@ export default function Dashboard() {
     }));
     setTickers(initialTickers);
 
+    setData(engine.getHistory());
+    
     const interval = setInterval(() => {
       const next = engine.next();
       setCurrentPoint(next);
@@ -65,7 +66,7 @@ export default function Dashboard() {
     setActiveTab(tab);
     toast({
       title: `Navigation: ${tab.toUpperCase()}`,
-      description: `Switching workspace to ${tab} protocol.`,
+      description: `Switching workspace to ${tab}.`,
     });
   };
 
@@ -79,8 +80,8 @@ export default function Dashboard() {
 
   const handleUtilityAction = (action: string) => {
     toast({
-      title: `${action} System`,
-      description: "Service is currently operating in read-only simulation mode.",
+      title: `${action}`,
+      description: "This feature is coming soon.",
     });
   };
 
@@ -88,8 +89,8 @@ export default function Dashboard() {
     e.preventDefault();
     if (!searchQuery) return;
     toast({
-      title: "Query Transmitted",
-      description: `Searching intelligence database for: ${searchQuery}`,
+      title: "Searching",
+      description: `Looking for: ${searchQuery}`,
     });
     setSearchQuery("");
   };
@@ -119,7 +120,7 @@ export default function Dashboard() {
                   <Compass className="w-5 h-5" strokeWidth={1.25}/>
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Explorer</p></TooltipContent>
+              <TooltipContent side="right"><p className="text-[10px] uppercase tracking-widest">Explorer</p></TooltipContent>
             </Tooltip>
 
             <Tooltip>
@@ -134,7 +135,7 @@ export default function Dashboard() {
                   <Activity className="w-5 h-5" strokeWidth={1.25}/>
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Analytics</p></TooltipContent>
+              <TooltipContent side="right"><p className="text-[10px] uppercase tracking-widest">Analytics</p></TooltipContent>
             </Tooltip>
 
             <Tooltip>
@@ -149,7 +150,7 @@ export default function Dashboard() {
                   <Globe className="w-5 h-5" strokeWidth={1.25}/>
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Global</p></TooltipContent>
+              <TooltipContent side="right"><p className="text-[10px] uppercase tracking-widest">Global</p></TooltipContent>
             </Tooltip>
 
             <Tooltip>
@@ -164,7 +165,7 @@ export default function Dashboard() {
                   <Cpu className="w-5 h-5" strokeWidth={1.25}/>
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Compute</p></TooltipContent>
+              <TooltipContent side="right"><p className="text-[10px] uppercase tracking-widest">Compute</p></TooltipContent>
             </Tooltip>
 
             <Tooltip>
@@ -179,7 +180,7 @@ export default function Dashboard() {
                   <Box className="w-5 h-5" strokeWidth={1.25}/>
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Vault</p></TooltipContent>
+              <TooltipContent side="right"><p className="text-[10px] uppercase tracking-widest">Vault</p></TooltipContent>
             </Tooltip>
           </nav>
 
@@ -187,13 +188,13 @@ export default function Dashboard() {
             <Tooltip>
               <TooltipTrigger asChild>
                 <button 
-                  onClick={() => handleUtilityAction('Notification')}
+                  onClick={() => handleUtilityAction('Notifications')}
                   className="text-muted-foreground hover:text-white transition-colors p-2 hover:bg-white/5 rounded-md"
                 >
                   <Bell className="w-5 h-5" strokeWidth={1.25}/>
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Alerts</p></TooltipContent>
+              <TooltipContent side="right"><p className="text-[10px] uppercase tracking-widest">Alerts</p></TooltipContent>
             </Tooltip>
 
             <Tooltip>
@@ -208,7 +209,7 @@ export default function Dashboard() {
                   <UserIcon className="w-5 h-5" strokeWidth={1.25}/>
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">{user ? 'Identity' : 'Access'}</p></TooltipContent>
+              <TooltipContent side="right"><p className="text-[10px] uppercase tracking-widest">{user ? 'My Profile' : 'Sign In'}</p></TooltipContent>
             </Tooltip>
           </div>
         </aside>
@@ -221,7 +222,7 @@ export default function Dashboard() {
               <div className="h-4 w-px bg-border mx-2" />
               <div className="flex gap-4">
                 {tickers.map(ticker => (
-                  <div key={ticker.symbol} className="flex items-center gap-2 group cursor-pointer" onClick={() => handleUtilityAction(`Ticker:${ticker.symbol}`)}>
+                  <div key={ticker.symbol} className="flex items-center gap-2 group cursor-pointer" onClick={() => handleUtilityAction(`Ticker: ${ticker.symbol}`)}>
                     <span className="text-[10px] font-bold text-muted-foreground group-hover:text-foreground transition-colors">{ticker.symbol}</span>
                     <span className={`text-[10px] font-mono font-medium ${ticker.isPositive ? 'text-green-400' : 'text-red-400'}`}>
                       {ticker.isPositive ? '+' : '-'}{ticker.change}%
@@ -232,7 +233,7 @@ export default function Dashboard() {
             </div>
             <div className="flex items-center gap-4">
               <Badge variant="outline" className="text-[10px] font-mono text-accent border-accent/20 bg-accent/5">
-                {user ? `IDENTITY: ${user.email}` : 'UNAUTHORIZED_ACCESS'}
+                {user ? `User: ${user.email}` : 'Signed Out'}
               </Badge>
               <form onSubmit={handleSearch} className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" strokeWidth={1.25} />
@@ -247,7 +248,7 @@ export default function Dashboard() {
           </header>
 
           <div className="flex-1 grid grid-cols-12 gap-px bg-border overflow-hidden p-px">
-            <section className="col-span-8 bg-background flex flex-col overflow-hidden relative group">
+            <section className="col-span-9 bg-background flex flex-col overflow-hidden relative group">
               <div className="absolute top-4 left-6 z-20 flex flex-col space-y-1">
                 <span className="text-[10px] font-headline font-bold tracking-[0.3em] uppercase opacity-50">
                   {activeTab.toUpperCase()}_WORKSPACE
@@ -259,26 +260,26 @@ export default function Dashboard() {
                   <span className="text-sm font-mono text-green-400 font-bold">+1.24%</span>
                 </div>
               </div>
-              <div className="flex-1 min-h-0 pt-20">
+              <div className="flex-1 min-h-0 pt-12 px-2">
                 <InstitutionalChart data={data} />
               </div>
             </section>
 
-            <section className="col-span-4 bg-background border-l flex flex-col p-6 space-y-8">
+            <section className="col-span-3 bg-background border-l flex flex-col p-6 space-y-8">
               <div className="flex flex-col space-y-1">
-                <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Psychology Matrix</h3>
-                <p className="text-[10px] text-muted-foreground uppercase">Real-time sentiment and market drift</p>
+                <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Market Status</h3>
+                <p className="text-[10px] text-muted-foreground uppercase">Real-time sentiment and volatility</p>
               </div>
               <div className="flex-1 flex flex-col justify-center">
                 <FearGreedOscillator />
               </div>
-              <div className="grid grid-cols-2 gap-4 mt-auto">
+              <div className="grid grid-cols-1 gap-4 mt-auto">
                 <div className="p-4 glass-panel rounded-lg flex flex-col gap-1">
                   <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">AI CONFIDENCE</span>
                   <span className="text-xl font-headline font-bold text-accent">{currentPoint?.confidence.toFixed(1)}%</span>
                 </div>
                 <div className="p-4 glass-panel rounded-lg flex flex-col gap-1">
-                  <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">VOLATILITY_IDX</span>
+                  <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">VOLATILITY</span>
                   <span className="text-xl font-headline font-bold text-primary">{currentPoint?.volatility.toFixed(2)}σ</span>
                 </div>
               </div>
@@ -287,7 +288,7 @@ export default function Dashboard() {
             <section className="col-span-5 bg-background border-t p-4 flex flex-col">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Global Heatmap</h3>
-                <span className="text-[10px] opacity-40 uppercase tracking-tighter font-mono">Updating_Cells...</span>
+                <span className="text-[10px] opacity-40 uppercase tracking-tighter font-mono">Live Data...</span>
               </div>
               <div className="flex-1 overflow-hidden">
                 <GlobalAssetHeatmap />
