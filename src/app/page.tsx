@@ -6,6 +6,7 @@ import { GlobalAssetHeatmap } from '@/components/dashboard/GlobalAssetHeatmap';
 import { FearGreedOscillator } from '@/components/dashboard/FearGreedOscillator';
 import { MacroIntelligenceFeed } from '@/components/dashboard/MacroIntelligenceFeed';
 import { SentimentTransformer } from '@/components/dashboard/SentimentTransformer';
+import { TradingPanel } from '@/components/dashboard/TradingPanel';
 import { SyntheticAlphaEngine, type MarketDataPoint } from '@/app/lib/market-engine';
 import { AuthDialog } from '@/components/auth/AuthDialog';
 import { ProfileDialog } from '@/components/profile/ProfileDialog';
@@ -246,7 +247,7 @@ export default function Dashboard() {
           </header>
 
           <div className="grid grid-cols-12 gap-px bg-border p-px">
-            {/* Top Row: Main Chart & Status */}
+            {/* Top Row: Main Chart & Trading Panel */}
             <section className="col-span-12 lg:col-span-9 bg-background flex flex-col relative group min-h-[600px]">
               <div className="absolute top-4 left-6 z-20 flex flex-col space-y-1">
                 <span className="text-[10px] font-headline font-bold tracking-[0.3em] uppercase opacity-50">
@@ -264,22 +265,25 @@ export default function Dashboard() {
               </div>
             </section>
 
-            <section className="col-span-12 lg:col-span-3 bg-background border-l flex flex-col p-6 space-y-8 min-h-[600px]">
+            <section className="col-span-12 lg:col-span-3 bg-background border-l flex flex-col p-6 space-y-6 min-h-[600px]">
               <div className="flex flex-col space-y-1">
-                <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Market Status</h3>
-                <p className="text-[10px] text-muted-foreground uppercase">Real-time sentiment and volatility</p>
+                <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Market Context</h3>
+                <p className="text-[10px] text-muted-foreground uppercase">Real-time sentiment and operations</p>
               </div>
-              <div className="flex-1 flex flex-col justify-center">
+              
+              <div className="flex-1 flex flex-col space-y-6">
                 <FearGreedOscillator />
+                <TradingPanel currentPrice={currentPoint?.price} />
               </div>
-              <div className="grid grid-cols-1 gap-4 mt-auto">
-                <div className="p-4 glass-panel rounded-lg flex flex-col gap-1">
-                  <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">AI CONFIDENCE</span>
-                  <span className="text-xl font-headline font-bold text-accent">{currentPoint?.confidence.toFixed(1)}%</span>
+
+              <div className="grid grid-cols-2 gap-3 mt-auto">
+                <div className="p-3 glass-panel rounded-lg flex flex-col gap-1">
+                  <span className="text-[8px] text-muted-foreground uppercase font-bold tracking-tighter">AI CONFIDENCE</span>
+                  <span className="text-sm font-headline font-bold text-accent">{currentPoint?.confidence.toFixed(1)}%</span>
                 </div>
-                <div className="p-4 glass-panel rounded-lg flex flex-col gap-1">
-                  <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">VOLATILITY</span>
-                  <span className="text-xl font-headline font-bold text-primary">{currentPoint?.volatility.toFixed(2)}σ</span>
+                <div className="p-3 glass-panel rounded-lg flex flex-col gap-1">
+                  <span className="text-[8px] text-muted-foreground uppercase font-bold tracking-tighter">VOLATILITY</span>
+                  <span className="text-sm font-headline font-bold text-primary">{currentPoint?.volatility.toFixed(2)}σ</span>
                 </div>
               </div>
             </section>
