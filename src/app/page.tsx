@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -9,6 +10,14 @@ import { SentimentTransformer } from '@/components/dashboard/SentimentTransforme
 import { SyntheticAlphaEngine, type MarketDataPoint } from '@/app/lib/market-engine';
 import { Activity, Zap, Cpu, Compass, Globe, Box, Menu, Bell, Search, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const engine = new SyntheticAlphaEngine();
 
@@ -18,10 +27,15 @@ type TickerData = {
   isPositive: boolean;
 };
 
+type NavigationTab = 'explorer' | 'analytics' | 'global' | 'compute' | 'vault';
+
 export default function Dashboard() {
   const [data, setData] = useState<MarketDataPoint[]>([]);
   const [currentPoint, setCurrentPoint] = useState<MarketDataPoint | null>(null);
   const [tickers, setTickers] = useState<TickerData[]>([]);
+  const [activeTab, setActiveTab] = useState<NavigationTab>('explorer');
+  const [searchQuery, setSearchQuery] = useState("");
+  const { toast } = useToast();
 
   useEffect(() => {
     setData(engine.getHistory());
@@ -42,118 +56,247 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, []);
 
-  return (
-    <div className="flex h-screen w-full bg-background overflow-hidden text-foreground selection:bg-primary/30">
-      {/* Sidebar - Collapsed terminal style */}
-      <aside className="w-16 border-r flex flex-col items-center py-6 space-y-8 bg-card/20 z-50">
-        <div className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center border border-primary/30 glow-indigo">
-          <Zap className="w-6 h-6 text-primary" fill="currentColor" />
-        </div>
-        <nav className="flex flex-col gap-6">
-          <button className="text-primary hover:text-white transition-colors"><Compass className="w-5 h-5" strokeWidth={1.25}/></button>
-          <button className="text-muted-foreground hover:text-white transition-colors"><Activity className="w-5 h-5" strokeWidth={1.25}/></button>
-          <button className="text-muted-foreground hover:text-white transition-colors"><Globe className="w-5 h-5" strokeWidth={1.25}/></button>
-          <button className="text-muted-foreground hover:text-white transition-colors"><Cpu className="w-5 h-5" strokeWidth={1.25}/></button>
-          <button className="text-muted-foreground hover:text-white transition-colors"><Box className="w-5 h-5" strokeWidth={1.25}/></button>
-        </nav>
-        <div className="mt-auto flex flex-col gap-6 pb-6">
-           <button className="text-muted-foreground"><Bell className="w-5 h-5" strokeWidth={1.25}/></button>
-           <button className="text-muted-foreground"><User className="w-5 h-5" strokeWidth={1.25}/></button>
-        </div>
-      </aside>
+  const handleTabChange = (tab: NavigationTab) => {
+    setActiveTab(tab);
+    toast({
+      title: `Navigation: ${tab.toUpperCase()}`,
+      description: `Switching workspace to ${tab} protocol.`,
+    });
+  };
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0">
-        {/* Top Header */}
-        <header className="h-14 border-b flex items-center justify-between px-6 bg-card/10 backdrop-blur-sm z-40">
-          <div className="flex items-center gap-4">
-             <h1 className="font-headline font-bold text-sm tracking-[0.2em] uppercase">NEBULA_MARKETS</h1>
-             <div className="h-4 w-px bg-border mx-2" />
-             <div className="flex gap-4">
-               {tickers.map(ticker => (
-                 <div key={ticker.symbol} className="flex items-center gap-2 group cursor-pointer">
+  const handleUtilityAction = (action: string) => {
+    toast({
+      title: `${action} System`,
+      description: "Service is currently operating in read-only simulation mode.",
+    });
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery) return;
+    toast({
+      title: "Query Transmitted",
+      description: `Searching intelligence database for: ${searchQuery}`,
+    });
+    setSearchQuery("");
+  };
+
+  return (
+    <TooltipProvider>
+      <div className="flex h-screen w-full bg-background overflow-hidden text-foreground selection:bg-primary/30 font-body">
+        {/* Sidebar - Interactive Terminal Style */}
+        <aside className="w-16 border-r flex flex-col items-center py-6 space-y-8 bg-card/20 z-50">
+          <button 
+            onClick={() => handleTabChange('explorer')}
+            className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center border border-primary/30 transition-all hover:scale-105 active:scale-95 glow-indigo group"
+          >
+            <Zap className="w-6 h-6 text-primary group-hover:text-white transition-colors" fill="currentColor" />
+          </button>
+          
+          <nav className="flex flex-col gap-6">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button 
+                  onClick={() => handleTabChange('explorer')}
+                  className={cn(
+                    "transition-all duration-300 p-2 rounded-md",
+                    activeTab === 'explorer' ? "text-primary bg-primary/10 shadow-[0_0_15px_-5px_hsl(var(--primary))]" : "text-muted-foreground hover:text-white hover:bg-white/5"
+                  )}
+                >
+                  <Compass className="w-5 h-5" strokeWidth={1.25}/>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Explorer</p></TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button 
+                  onClick={() => handleTabChange('analytics')}
+                  className={cn(
+                    "transition-all duration-300 p-2 rounded-md",
+                    activeTab === 'analytics' ? "text-primary bg-primary/10 shadow-[0_0_15px_-5px_hsl(var(--primary))]" : "text-muted-foreground hover:text-white hover:bg-white/5"
+                  )}
+                >
+                  <Activity className="w-5 h-5" strokeWidth={1.25}/>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Analytics</p></TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button 
+                  onClick={() => handleTabChange('global')}
+                  className={cn(
+                    "transition-all duration-300 p-2 rounded-md",
+                    activeTab === 'global' ? "text-primary bg-primary/10 shadow-[0_0_15px_-5px_hsl(var(--primary))]" : "text-muted-foreground hover:text-white hover:bg-white/5"
+                  )}
+                >
+                  <Globe className="w-5 h-5" strokeWidth={1.25}/>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Global</p></TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button 
+                  onClick={() => handleTabChange('compute')}
+                  className={cn(
+                    "transition-all duration-300 p-2 rounded-md",
+                    activeTab === 'compute' ? "text-primary bg-primary/10 shadow-[0_0_15px_-5px_hsl(var(--primary))]" : "text-muted-foreground hover:text-white hover:bg-white/5"
+                  )}
+                >
+                  <Cpu className="w-5 h-5" strokeWidth={1.25}/>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Compute</p></TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button 
+                  onClick={() => handleTabChange('vault')}
+                  className={cn(
+                    "transition-all duration-300 p-2 rounded-md",
+                    activeTab === 'vault' ? "text-primary bg-primary/10 shadow-[0_0_15px_-5px_hsl(var(--primary))]" : "text-muted-foreground hover:text-white hover:bg-white/5"
+                  )}
+                >
+                  <Box className="w-5 h-5" strokeWidth={1.25}/>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Vault</p></TooltipContent>
+            </Tooltip>
+          </nav>
+
+          <div className="mt-auto flex flex-col gap-6 pb-6">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button 
+                  onClick={() => handleUtilityAction('Notification')}
+                  className="text-muted-foreground hover:text-white transition-colors p-2 hover:bg-white/5 rounded-md"
+                >
+                  <Bell className="w-5 h-5" strokeWidth={1.25}/>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Alerts</p></TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button 
+                  onClick={() => handleUtilityAction('Profile')}
+                  className="text-muted-foreground hover:text-white transition-colors p-2 hover:bg-white/5 rounded-md"
+                >
+                  <User className="w-5 h-5" strokeWidth={1.25}/>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right"><p className="text-[10px] font-mono uppercase tracking-widest">Profile</p></TooltipContent>
+            </Tooltip>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <main className="flex-1 flex flex-col min-w-0">
+          {/* Top Header */}
+          <header className="h-14 border-b flex items-center justify-between px-6 bg-card/10 backdrop-blur-sm z-40">
+            <div className="flex items-center gap-4">
+              <h1 className="font-headline font-bold text-sm tracking-[0.2em] uppercase">NEBULA_MARKETS</h1>
+              <div className="h-4 w-px bg-border mx-2" />
+              <div className="flex gap-4">
+                {tickers.map(ticker => (
+                  <div key={ticker.symbol} className="flex items-center gap-2 group cursor-pointer" onClick={() => handleUtilityAction(`Ticker:${ticker.symbol}`)}>
                     <span className="text-[10px] font-bold text-muted-foreground group-hover:text-foreground transition-colors">{ticker.symbol}</span>
                     <span className={`text-[10px] font-mono font-medium ${ticker.isPositive ? 'text-green-400' : 'text-red-400'}`}>
                       {ticker.isPositive ? '+' : '-'}{ticker.change}%
                     </span>
-                 </div>
-               ))}
-             </div>
-          </div>
-          <div className="flex items-center gap-4">
-             <Badge variant="outline" className="text-[10px] font-mono text-accent border-accent/20 bg-accent/5">
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <Badge variant="outline" className="text-[10px] font-mono text-accent border-accent/20 bg-accent/5">
                 ENGINE: ALPHA_BETA_v0.1
-             </Badge>
-             <div className="relative">
+              </Badge>
+              <form onSubmit={handleSearch} className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" strokeWidth={1.25} />
-                <input className="h-9 w-64 bg-secondary/50 border border-white/5 rounded-md pl-9 pr-4 text-[10px] focus:outline-none focus:border-accent/50 transition-colors uppercase tracking-widest font-mono" placeholder="Search Markets..." />
-             </div>
-          </div>
-        </header>
+                <input 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-9 w-64 bg-secondary/50 border border-white/5 rounded-md pl-9 pr-4 text-[10px] focus:outline-none focus:border-accent/50 transition-colors uppercase tracking-widest font-mono" 
+                  placeholder="Search Markets..." 
+                />
+              </form>
+            </div>
+          </header>
 
-        {/* Dashboard Grid */}
-        <div className="flex-1 grid grid-cols-12 gap-px bg-border overflow-hidden p-px">
-          
-          {/* Top Left: Main Chart (8 cols) */}
-          <section className="col-span-8 bg-background flex flex-col overflow-hidden relative group">
-             <div className="absolute top-4 left-6 z-20 flex flex-col space-y-1">
-                <span className="text-[10px] font-headline font-bold tracking-[0.3em] uppercase opacity-50">Realtime Synthetic Performance</span>
+          {/* Dashboard Grid */}
+          <div className="flex-1 grid grid-cols-12 gap-px bg-border overflow-hidden p-px">
+            
+            {/* Top Left: Main Chart (8 cols) */}
+            <section className="col-span-8 bg-background flex flex-col overflow-hidden relative group">
+              <div className="absolute top-4 left-6 z-20 flex flex-col space-y-1">
+                <span className="text-[10px] font-headline font-bold tracking-[0.3em] uppercase opacity-50">
+                  {activeTab.toUpperCase()}_WORKSPACE
+                </span>
                 <div className="flex items-baseline gap-3">
-                   <h2 className="text-4xl font-headline font-bold">
+                  <h2 className="text-4xl font-headline font-bold">
                     ${currentPoint?.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                   </h2>
-                   <span className="text-sm font-mono text-green-400 font-bold">+1.24%</span>
+                  </h2>
+                  <span className="text-sm font-mono text-green-400 font-bold">+1.24%</span>
                 </div>
-             </div>
-             <div className="flex-1 min-h-0 pt-20">
+              </div>
+              <div className="flex-1 min-h-0 pt-20">
                 <InstitutionalChart data={data} />
-             </div>
-          </section>
+              </div>
+            </section>
 
-          {/* Top Right: Fear-Greed / Stats (4 cols) */}
-          <section className="col-span-4 bg-background border-l flex flex-col p-6 space-y-8">
-             <div className="flex flex-col space-y-1">
+            {/* Top Right: Fear-Greed / Stats (4 cols) */}
+            <section className="col-span-4 bg-background border-l flex flex-col p-6 space-y-8">
+              <div className="flex flex-col space-y-1">
                 <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Psychology Matrix</h3>
                 <p className="text-[10px] text-muted-foreground uppercase">Real-time sentiment and market drift</p>
-             </div>
-             <div className="flex-1 flex flex-col justify-center">
+              </div>
+              <div className="flex-1 flex flex-col justify-center">
                 <FearGreedOscillator />
-             </div>
-             <div className="grid grid-cols-2 gap-4 mt-auto">
+              </div>
+              <div className="grid grid-cols-2 gap-4 mt-auto">
                 <div className="p-4 glass-panel rounded-lg flex flex-col gap-1">
-                   <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">AI CONFIDENCE</span>
-                   <span className="text-xl font-headline font-bold text-accent">{currentPoint?.confidence.toFixed(1)}%</span>
+                  <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">AI CONFIDENCE</span>
+                  <span className="text-xl font-headline font-bold text-accent">{currentPoint?.confidence.toFixed(1)}%</span>
                 </div>
                 <div className="p-4 glass-panel rounded-lg flex flex-col gap-1">
-                   <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">VOLATILITY_IDX</span>
-                   <span className="text-xl font-headline font-bold text-primary">{currentPoint?.volatility.toFixed(2)}σ</span>
+                  <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">VOLATILITY_IDX</span>
+                  <span className="text-xl font-headline font-bold text-primary">{currentPoint?.volatility.toFixed(2)}σ</span>
                 </div>
-             </div>
-          </section>
+              </div>
+            </section>
 
-          {/* Bottom Left: Heatmap (5 cols) */}
-          <section className="col-span-5 bg-background border-t p-4 flex flex-col">
-             <div className="flex items-center justify-between mb-4">
+            {/* Bottom Left: Heatmap (5 cols) */}
+            <section className="col-span-5 bg-background border-t p-4 flex flex-col">
+              <div className="flex items-center justify-between mb-4">
                 <h3 className="font-headline text-xs font-bold uppercase tracking-widest">Global Heatmap</h3>
                 <span className="text-[10px] opacity-40 uppercase tracking-tighter font-mono">Updating_Cells...</span>
-             </div>
-             <div className="flex-1 overflow-hidden">
+              </div>
+              <div className="flex-1 overflow-hidden">
                 <GlobalAssetHeatmap />
-             </div>
-          </section>
+              </div>
+            </section>
 
-          {/* Bottom Center: Sentiment Transformer (4 cols) */}
-          <section className="col-span-4 bg-background border-t border-l flex flex-col">
-             <SentimentTransformer />
-          </section>
+            {/* Bottom Center: Sentiment Transformer (4 cols) */}
+            <section className="col-span-4 bg-background border-t border-l flex flex-col">
+              <SentimentTransformer />
+            </section>
 
-          {/* Bottom Right: Intelligence Feed (3 cols) */}
-          <section className="col-span-3 bg-background border-t border-l flex flex-col overflow-hidden">
-             <MacroIntelligenceFeed />
-          </section>
+            {/* Bottom Right: Intelligence Feed (3 cols) */}
+            <section className="col-span-3 bg-background border-t border-l flex flex-col overflow-hidden">
+              <MacroIntelligenceFeed />
+            </section>
 
-        </div>
-      </main>
-    </div>
+          </div>
+        </main>
+      </div>
+    </TooltipProvider>
   );
 }
